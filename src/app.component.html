@@ -1,0 +1,191 @@
+<div class="min-h-screen bg-gray-900 text-gray-200 font-sans p-4 sm:p-6 lg:p-8">
+  <div class="max-w-7xl mx-auto">
+    <header class="flex flex-wrap gap-4 justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold text-white tracking-tight">
+        <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-teal-300">
+          AI Study Cards
+        </span>
+      </h1>
+      <div class="flex items-center gap-4">
+        @if(studyMode() === 'editor') {
+          <button (click)="summarizeDeck()" [disabled]="isSummarizing()" class="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition-all transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed">
+              @if(isSummarizing()) {
+                  <div class="w-5 h-5 border-2 border-t-white border-gray-400 rounded-full animate-spin"></div>
+                  <span>Summarizing...</span>
+              } @else {
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M5 4a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2V6a2 2 0 00-2-2H5zM5 14a1 1 0 00-1 1v1a1 1 0 001 1h10a1 1 0 001-1v-1a1 1 0 00-1-1H5z" /></svg>
+                  <span>Summarize Deck</span>
+              }
+          </button>
+          <button (click)="addCard()" class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition-transform transform hover:scale-105">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+            <span>Add Card</span>
+          </button>
+        }
+      </div>
+    </header>
+
+    <div class="bg-gray-800 shadow-2xl rounded-xl mb-6">
+      <div class="p-2 sm:p-4 border-b border-gray-700">
+        <div class="flex items-center justify-center sm:justify-start gap-2 sm:gap-4">
+          <h2 class="text-lg font-semibold text-white hidden sm:block">Study Mode:</h2>
+          <div class="flex items-center gap-2 bg-gray-900 p-1 rounded-lg">
+            <button (click)="setStudyMode('editor')" class="px-4 py-1.5 text-sm font-medium rounded-md transition-colors" [class.bg-blue-600]="studyMode() === 'editor'" [class.text-white]="studyMode() === 'editor'" [class.text-gray-400]="studyMode() !== 'editor'" [class.hover:bg-gray-700]="studyMode() !== 'editor'">Editor</button>
+            <button (click)="setStudyMode('review')" class="px-4 py-1.5 text-sm font-medium rounded-md transition-colors" [class.bg-blue-600]="studyMode() === 'review'" [class.text-white]="studyMode() === 'review'" [class.text-gray-400]="studyMode() !== 'review'" [class.hover:bg-gray-700]="studyMode() !== 'review'">Review</button>
+            <button (click)="setStudyMode('quiz')" class="px-4 py-1.5 text-sm font-medium rounded-md transition-colors" [class.bg-blue-600]="studyMode() === 'quiz'" [class.text-white]="studyMode() === 'quiz'" [class.text-gray-400]="studyMode() !== 'quiz'" [class.hover:bg-gray-700]="studyMode() !== 'quiz'">Quiz</button>
+          </div>
+        </div>
+      </div>
+
+      @switch (studyMode()) {
+        @case ('editor') {
+          <main class="overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left text-gray-300">
+                <thead class="text-xs text-gray-400 uppercase bg-gray-700/50">
+                  <tr>
+                    <th scope="col" class="px-6 py-3 w-1/3">Question</th>
+                    <th scope="col" class="px-6 py-3 w-1/3">Answer</th>
+                    <th scope="col" class="px-6 py-3 w-1/3">Reasoning</th>
+                    <th scope="col" class="px-6 py-3">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (card of flashcards(); track card.id) {
+                    <tr class="bg-gray-800 border-b border-gray-700 hover:bg-gray-700/50 transition-colors duration-200">
+                      <!-- Question Column -->
+                      <td class="px-6 py-4 relative group align-top">
+                        @if (editingCell()?.cardId === card.id && editingCell()?.column === 'question') {
+                          <textarea [id]="'input-' + card.id + '-question'" [value]="card.question" (input)="updateCardContent($event, card.id, 'question')" (blur)="stopEditing()" (keydown.escape)="stopEditing()" class="w-full h-24 p-2 bg-gray-900 border border-blue-500 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-white resize-none"></textarea>
+                        } @else {
+                          <div (click)="selectCell(card.id, 'question')" class="min-h-[6rem] cursor-pointer prose prose-invert prose-sm max-w-none">
+                            @if(card.questionImage) {
+                              <img [src]="card.questionImage" alt="Question image" class="max-w-full h-auto max-h-40 rounded-md mb-2 object-cover"/>
+                            }
+                            @if(card.questionVideo) {
+                              <div class="w-full aspect-video bg-black rounded-md flex items-center justify-center text-gray-400 mb-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" viewBox="0 0 20 20" fill="currentColor"><path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 001.553.832l3-2a1 1 0 000-1.664l-3-2z" /></svg>
+                              </div>
+                            }
+                            <p class="whitespace-pre-wrap">{{ card.question }}</p>
+                          </div>
+                        }
+                        <div class="absolute top-2 right-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <button (click)="triggerImageUpload(card.id)" title="Upload & Analyze Image" class="p-1.5 rounded-full bg-gray-600/50 hover:bg-gray-500/50 text-gray-300 hover:text-white">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                          </button>
+                          <input type="file" [id]="'image-upload-' + card.id" (change)="handleImageUpload($event, card.id)" accept="image/*" class="hidden" />
+                          <button (click)="triggerVideoUpload(card.id)" title="Upload & Analyze Video" class="p-1.5 rounded-full bg-gray-600/50 hover:bg-gray-500/50 text-gray-300 hover:text-white">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 001.553.832l3-2a1 1 0 000-1.664l-3-2z" /></svg>
+                          </button>
+                          <input type="file" [id]="'video-upload-' + card.id" (change)="handleVideoUpload($event, card.id)" accept="video/*" class="hidden" />
+
+                          @if (isLoading()['image-' + card.id] || isLoading()['video-' + card.id]) {
+                            <div class="w-4 h-4 border-2 border-t-blue-400 border-gray-600 rounded-full animate-spin"></div>
+                          }
+                        </div>
+                      </td>
+                      
+                      <!-- Answer Column -->
+                      <td class="px-6 py-4 relative group align-top">
+                        @if (editingCell()?.cardId === card.id && editingCell()?.column === 'answer') {
+                          <textarea [id]="'input-' + card.id + '-answer'" [value]="card.answer" (input)="updateCardContent($event, card.id, 'answer')" (blur)="stopEditing()" (keydown.escape)="stopEditing()" class="w-full h-24 p-2 bg-gray-900 border border-blue-500 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-white resize-none"></textarea>
+                        } @else {
+                          <div (click)="selectCell(card.id, 'answer')" class="min-h-[6rem] cursor-pointer prose prose-invert prose-sm max-w-none">
+                            <p class="whitespace-pre-wrap">{{ card.answer }}</p>
+                          </div>
+                        }
+                      </td>
+
+                      <!-- Reasoning Column -->
+                      <td class="px-6 py-4 relative group align-top">
+                        @if (editingCell()?.cardId === card.id && editingCell()?.column === 'reasoning') {
+                          <textarea [id]="'input-' + card.id + '-reasoning'" [value]="card.reasoning" (input)="updateCardContent($event, card.id, 'reasoning')" (blur)="stopEditing()" (keydown.escape)="stopEditing()" class="w-full h-24 p-2 bg-gray-900 border border-blue-500 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-white resize-none"></textarea>
+                        } @else {
+                          <div (click)="selectCell(card.id, 'reasoning')" class="min-h-[6rem] cursor-pointer prose prose-invert prose-sm max-w-none">
+                            <p class="whitespace-pre-wrap">{{ card.reasoning }}</p>
+                              @if (card.sources && card.sources.length > 0) {
+                                  <div class="mt-4 pt-2 border-t border-gray-700/50">
+                                      <h4 class="text-xs font-semibold text-gray-400 mb-1 not-prose">Sources:</h4>
+                                      <ul class="list-disc list-inside text-xs pl-1 not-prose">
+                                          @for (source of card.sources; track $index) {
+                                          <li>
+                                              <a [href]="source.uri" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline break-all">{{ source.title || source.uri }}</a>
+                                          </li>
+                                          }
+                                      </ul>
+                                  </div>
+                              }
+                          </div>
+                        }
+                        <div class="absolute top-2 right-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            @if (isLoading()['reasoning-' + card.id]) {
+                                <div class="w-4 h-4 border-2 border-t-blue-400 border-gray-600 rounded-full animate-spin"></div>
+                            } @else {
+                              <button (click)="generateReasoning(card.id, false)" title="Generate Reasoning with AI" class="p-1.5 rounded-full bg-gray-600/50 hover:bg-gray-500/50 text-gray-300 hover:text-white">
+                                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
+                              </button>
+                              <button (click)="generateReasoning(card.id, true)" title="Generate with Google Search" class="p-1.5 rounded-full bg-gray-600/50 hover:bg-gray-500/50 text-gray-300 hover:text-white">
+                                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                              </button>
+                            }
+                        </div>
+                      </td>
+
+                      <!-- Actions Column -->
+                      <td class="px-6 py-4 align-top">
+                        <div class="flex flex-col items-start space-y-2">
+                          <button (click)="deleteCard(card.id)" class="p-2 rounded-full text-gray-400 hover:bg-red-500/20 hover:text-red-400 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" /></svg>
+                          </button>
+                          <button (click)="speak(card.question + '. ' + card.answer + '. ' + card.reasoning, card.id, 'question')" class="p-2 rounded-full text-gray-400 hover:bg-blue-500/20 hover:text-blue-400 transition-colors" title="Read card aloud">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M5 4a1 1 0 00-2 0v7.268a2 2 0 000 3.464V16a1 1 0 102 0v-1.268a2 2 0 000-3.464V4zM11 4a1 1 0 10-2 0v1.268a2 2 0 000 3.464V16a1 1 0 102 0V8.732a2 2 0 000-3.464V4zM16 3a1 1 0 011 1v7.268a2 2 0 010 3.464V16a1 1 0 11-2 0v-1.268a2 2 0 010-3.464V4a1 1 0 011-1z" /></svg>
+                          </button>
+                          <button (click)="toggleRecording(editingCell()?.cardId ?? card.id, editingCell()?.column ?? 'question')" [class.text-red-500]="isRecording()" [class.animate-pulse]="isRecording()" class="p-2 rounded-full text-gray-400 hover:bg-green-500/20 hover:text-green-400 transition-colors" title="Record audio">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd" /></svg>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </main>
+        }
+        @case ('review') {
+          <app-review [flashcards]="flashcards()"></app-review>
+        }
+        @case ('quiz') {
+          <app-quiz [flashcards]="flashcards()"></app-quiz>
+        }
+      }
+    </div>
+  </div>
+
+  <button (click)="toggleChat()" title="Open AI Tutor" class="fixed bottom-6 right-6 bg-gradient-to-r from-purple-500 to-indigo-600 text-white rounded-full p-4 shadow-lg hover:scale-110 transition-transform duration-200 z-50">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+    <span class="sr-only">Open AI Tutor</span>
+  </button>
+  
+  @if(showChat()) {
+    <app-chat (closeChat)="toggleChat()"></app-chat>
+  }
+
+  @if(showSummaryModal()) {
+    <div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm" (click)="showSummaryModal.set(false)">
+      <div class="bg-gray-800 w-full max-w-2xl rounded-2xl shadow-2xl flex flex-col max-h-[80vh]" (click)="$event.stopPropagation()">
+        <header class="flex items-center justify-between p-4 border-b border-gray-700">
+          <h2 class="text-xl font-bold text-white">Deck Summary</h2>
+          <button (click)="showSummaryModal.set(false)" class="text-gray-400 hover:text-white transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </header>
+        <div class="flex-1 p-6 overflow-y-auto prose prose-invert max-w-none">
+          <p class="whitespace-pre-wrap">{{ deckSummary() }}</p>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

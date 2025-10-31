@@ -1,0 +1,7 @@
+{
+  "name": "Copy of AI Study Cards",
+  "description": "An AI-powered study application to create and review flashcards in a spreadsheet format. Features speech-to-text for data entry, text-to-speech for studying, and Gemini-powered assistance for content generation and analysis.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

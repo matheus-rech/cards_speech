@@ -1,0 +1,55 @@
+<div class="p-4 sm:p-6 lg:p-8 min-h-[60vh] flex flex-col items-center justify-center">
+  @if (currentCard(); as card) {
+    <div class="w-full max-w-3xl">
+      <!-- Card -->
+      <div class="relative w-full aspect-[2/1] [transform-style:preserve-3d] transition-transform duration-500" [class.\[transform:rotateY(180deg)\]]="showAnswer()">
+        <!-- Front of Card (Question) -->
+        <div class="absolute w-full h-full bg-gray-700/80 rounded-2xl shadow-lg p-6 flex flex-col justify-center items-center text-center backface-hidden">
+            <div class="prose prose-invert max-w-none">
+              @if(card.questionImage) {
+                <img [src]="card.questionImage" alt="Question image" class="max-w-full h-auto max-h-40 rounded-md mb-2 object-cover mx-auto"/>
+              }
+               @if(card.questionVideo) {
+                <div class="w-full aspect-video bg-black rounded-md flex items-center justify-center text-gray-400 mb-2">
+                   <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" viewBox="0 0 20 20" fill="currentColor"><path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 001.553.832l3-2a1 1 0 000-1.664l-3-2z" /></svg>
+                </div>
+              }
+              <h2 class="text-2xl">{{ card.question }}</h2>
+            </div>
+        </div>
+        <!-- Back of Card (Answer) -->
+        <div class="absolute w-full h-full bg-blue-900/80 rounded-2xl shadow-lg p-6 flex flex-col justify-center items-center text-center [transform:rotateY(180deg)] backface-hidden">
+            <div class="prose prose-invert max-w-none">
+              <p class="text-xl">{{ card.answer }}</p>
+               @if (card.reasoning) {
+                <p class="text-sm opacity-80 mt-4">{{ card.reasoning }}</p>
+              }
+            </div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="mt-8 flex flex-col items-center gap-4">
+        <button (click)="toggleAnswer()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg shadow-md transition-colors w-full max-w-xs">
+          {{ showAnswer() ? 'Show Question' : 'Show Answer' }}
+        </button>
+        <div class="flex items-center justify-between w-full max-w-sm">
+          <button (click)="prevCard()" [disabled]="currentIndex() === 0" class="px-6 py-2 rounded-lg bg-gray-600 hover:bg-gray-500 disabled:opacity-50 disabled:cursor-not-allowed">Previous</button>
+          <span class="text-gray-400 font-medium">{{ currentIndex() + 1 }} / {{ flashcards().length }}</span>
+          <button (click)="nextCard()" [disabled]="currentIndex() === flashcards().length - 1" class="px-6 py-2 rounded-lg bg-gray-600 hover:bg-gray-500 disabled:opacity-50 disabled:cursor-not-allowed">Next</button>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="text-center">
+      <h2 class="text-2xl font-bold text-white">No Flashcards</h2>
+      <p class="text-gray-400 mt-2">Add some cards in the editor to start reviewing.</p>
+    </div>
+  }
+</div>
+<style>
+  .backface-hidden {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+</style>

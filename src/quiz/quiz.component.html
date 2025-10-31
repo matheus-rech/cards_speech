@@ -1,0 +1,89 @@
+<div class="p-4 sm:p-6 lg:p-8 min-h-[60vh] flex flex-col items-center justify-center">
+  @switch (quizState()) {
+    @case ('generating') {
+      <div class="flex flex-col items-center gap-4 text-center">
+        <div class="w-12 h-12 border-4 border-t-blue-400 border-gray-600 rounded-full animate-spin"></div>
+        <h2 class="text-2xl font-bold text-white">Generating Your Quiz...</h2>
+        <p class="text-gray-400">The AI is crafting questions to challenge you.</p>
+      </div>
+    }
+    @case ('error') {
+      <div class="flex flex-col items-center gap-4 text-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-red-500" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+        </svg>
+        <h2 class="text-2xl font-bold text-red-400">Failed to Generate Quiz</h2>
+        <p class="text-gray-400">There was an error creating the quiz. Please try again later.</p>
+        <button (click)="startQuiz()" class="mt-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors">
+          Try Again
+        </button>
+      </div>
+    }
+    @case ('in-progress') {
+      <div class="w-full max-w-3xl">
+        <div class="flex justify-between items-center mb-4">
+            <p class="text-sm text-gray-400">Question {{ currentQuestionIndex() + 1 }} of {{ quizCards().length }}</p>
+            <p class="text-sm font-semibold text-blue-400">Score: {{ score() }}</p>
+        </div>
+        @if (currentCard(); as card) {
+            <div class="bg-gray-700/50 p-6 rounded-lg shadow-lg">
+                <div class="prose prose-invert max-w-none mb-6">
+                  @if(card.questionImage) {
+                    <img [src]="card.questionImage" alt="Question image" class="max-w-full h-auto max-h-48 rounded-md mb-2 object-cover mx-auto"/>
+                  }
+                  @if(card.questionVideo) {
+                    <div class="w-full aspect-video bg-black rounded-md flex items-center justify-center text-gray-400 mb-2">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" viewBox="0 0 20 20" fill="currentColor"><path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 001.553.832l3-2a1 1 0 000-1.664l-3-2z" /></svg>
+                    </div>
+                  }
+                  <p class="text-xl text-center">{{ card.question }}</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    @for (option of card.options; track $index) {
+                        <button (click)="selectAnswer(option)" [disabled]="!!card.userAnswer" class="p-4 rounded-lg text-left transition-colors duration-200 disabled:cursor-not-allowed w-full"
+                        [class.bg-gray-900]="!card.userAnswer"
+                        [class.hover:bg-blue-800]="!card.userAnswer"
+                        [class.bg-green-600]="card.userAnswer && option === card.correctAnswer"
+                        [class.text-white]="card.userAnswer && option === card.correctAnswer"
+                        [class.bg-red-600]="card.userAnswer && option === card.userAnswer && option !== card.correctAnswer"
+                        [class.text-white]="card.userAnswer && option === card.userAnswer"
+                        [class.bg-gray-700]="card.userAnswer && option !== card.userAnswer && option !== card.correctAnswer"
+                        [class.opacity-60]="card.userAnswer && option !== card.userAnswer && option !== card.correctAnswer"
+                        >
+                            {{ option }}
+                        </button>
+                    }
+                </div>
+                 @if (currentCard()?.userAnswer) {
+                  <div class="text-right mt-6">
+                      <button (click)="nextQuestion()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors">
+                          {{ currentQuestionIndex() === quizCards().length - 1 ? 'Finish Quiz' : 'Next Question' }}
+                      </button>
+                  </div>
+                }
+            </div>
+        }
+      </div>
+    }
+    @case ('finished') {
+      <div class="text-center bg-gray-700/50 p-8 rounded-lg shadow-lg w-full max-w-md">
+        <h2 class="text-3xl font-bold text-white mb-2">Quiz Complete!</h2>
+        <p class="text-gray-300 mb-6">You've finished the quiz. Here's how you did:</p>
+        <div class="text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-teal-300 mb-4">
+          {{ finalPercentage() | number:'1.0-0' }}%
+        </div>
+        <p class="text-lg text-gray-200">{{ score() }} out of {{ quizCards().length }} correct</p>
+        <div class="flex gap-4 justify-center mt-8">
+            <button (click)="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors">
+              Restart Quiz
+            </button>
+             @if (wrongAnswers().length > 0) {
+              <button (click)="startQuiz(true)" class="bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors">
+                Quiz Wrong Answers ({{ wrongAnswers().length }})
+              </button>
+            }
+        </div>
+      </div>
+    }
+  }
+</div>
